@@ -1,20 +1,40 @@
 # Doom's Throne
 
-Play as Doctor Doom in first person. Fight the Avengers as they grow stronger every day. Beat all five days to ascend to godhood, then keep going as a god.
+Play as Doctor Doom in first person. The Avengers storm your castle, and they grow stronger every day. Break them, take their power, and your magic grows with it, until you become a god.
 
-## Play
+**Play now:** https://iii-want-a-doctor-a2fbzh.freebuff.site/
 
-Open the live game: https://30challagandlar-ui.github.io/dooms-throne/
+**Offline copy (one file):** https://iii-want-a-doctor-a2fbzh.freebuff.site/dooms-throne-offline.html
 
-Controls: WASD or arrows to move, mouse to look, left click to fire, Q or E or right click for Doom Nova, Shift to dash, Esc to pause, M for sound, F for fullscreen. Touch controls show up on phones and tablets.
+The game also runs on GitHub Pages: https://30challagandlar-ui.github.io/dooms-throne/
 
-## Run locally
+## Doom's powers
 
-```
+- **Cast spell** (Click or hold on desktop, CAST on touch): Doom raises his armored gauntlet and casts from his open palm. No gun.
+- **Spells grow with power:** ARC BOLT, then HEX BLAST (bursts and burns nearby enemies), then SOULFIRE (bigger bursts, more damage, faster casts), then GODBLAST as a god.
+- **Doom Nova** (Q or right click): shockwave that hits every hero around you and destroys enemy attacks.
+- **Arc Dash** (Shift): short dash that dodges attacks.
+
+## Controls
+
+| Input | Action |
+| --- | --- |
+| W A S D | Move |
+| Mouse | Look |
+| Click | Cast spell (hold) |
+| Q / Right click | Doom Nova |
+| Shift | Arc dash |
+| Esc | Pause |
+
+## Build
+
+```bash
 npm install
-npm run dev
+npm run build:offline
 ```
 
-Build a static copy with `npm run build`. All 3D models, textures and sounds are made in code, so no asset files are loaded.
+`npm run build:offline` makes `dist/` and a single-file offline copy at `dooms-throne-offline.html`.
+
+All models, textures and sounds are made in code. No asset files are loaded.
 
 A fan-made browser boss rush.
