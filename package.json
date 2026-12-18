@@ -1,0 +1,18 @@
+{
+  "name": "dooms-throne",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "A lightweight first-person Doctor Doom boss fight that runs in the browser.",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.4"
+  }
+}
