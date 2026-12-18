@@ -1,15 +1,18 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
+// Doom's spell-casting gauntlet. He has no gun: he raises an armored hand
+// and casts magic from his open palm. The glow changes as his power grows.
+const TIER_COLORS = [0x8dffc8, 0xd8ff9a, 0xffc45c, 0xffe6a8];
+
 export function createWeapon(camera, textures) {
   const group = new THREE.Group();
-  group.name = 'arc-gauntlet';
+  group.name = 'doom-gauntlet';
   camera.add(group);
 
   const gunmetal = new THREE.MeshStandardMaterial({ color: 0x2b3634, metalness: 0.95, roughness: 0.3, envMapIntensity: 1.3 });
   const steel = new THREE.MeshStandardMaterial({ color: 0x8e9c98, metalness: 0.95, roughness: 0.26, envMapIntensity: 1.4 });
   const gold = new THREE.MeshStandardMaterial({ color: 0xc9a25a, metalness: 1.0, roughness: 0.25, envMapIntensity: 1.4 });
-  const grip = new THREE.MeshStandardMaterial({ color: 0x141a18, metalness: 0.2, roughness: 0.8, envMapIntensity: 0.4 });
   const glow = new THREE.MeshBasicMaterial({ color: 0x9dffd0, toneMapped: false });
   const glowDim = new THREE.MeshBasicMaterial({ color: 0x3fe895, toneMapped: false });
 
@@ -27,51 +30,42 @@ export function createWeapon(camera, textures) {
   add(box(0.2, 0.1, 0.3, 0.04), gold, 0.14, -0.1, 0.28, -0.28, -0.12, -0.16);
 
   // Forearm gauntlet
-  add(box(0.19, 0.2, 0.56, 0.06), gunmetal, 0, 0, 0.02);
-  const band1 = add(new THREE.TorusGeometry(0.115, 0.022, 8, 20), gold, 0, 0, 0.16);
+  add(box(0.19, 0.2, 0.52, 0.06), gunmetal, 0, 0, 0.06);
+  const band1 = add(new THREE.TorusGeometry(0.115, 0.022, 8, 20), gold, 0, 0, 0.2);
   band1.scale.set(1.0, 1.05, 1);
-  const band2 = add(new THREE.TorusGeometry(0.108, 0.02, 8, 20), gold, 0, 0, -0.12);
+  const band2 = add(new THREE.TorusGeometry(0.108, 0.02, 8, 20), gold, 0, 0, -0.1);
   band2.scale.set(1.0, 1.05, 1);
 
-  // Hand gripping the cannon
-  add(box(0.2, 0.2, 0.24, 0.06), steel, 0, 0.02, -0.26);
-  for (let i = 0; i < 3; i++) {
-    add(box(0.055, 0.16, 0.075, 0.02), gunmetal, -0.115, 0.02, -0.2 - i * 0.07, 0.1, 0, 0.25);
+  // Armored wrist
+  add(box(0.2, 0.19, 0.09, 0.03), gold, 0, 0.01, -0.2);
+
+  // Open palm, facing forward
+  add(box(0.21, 0.22, 0.075, 0.035), steel, 0, 0.03, -0.275, -0.18, 0, 0);
+  add(box(0.15, 0.15, 0.025, 0.02), gunmetal, 0, 0.03, -0.318, -0.18, 0, 0);
+  add(new THREE.TorusGeometry(0.058, 0.012, 8, 20), gold, 0, 0.03, -0.33, -0.18, 0, 0);
+
+  // Four armored fingers, spread and raised slightly
+  const fingerX = [-0.082, -0.028, 0.028, 0.082];
+  const fingerLen = [0.15, 0.17, 0.165, 0.14];
+  for (let i = 0; i < 4; i++) {
+    const fx = fingerX[i];
+    const len = fingerLen[i];
+    add(box(0.045, len, 0.05, 0.016), gunmetal, fx, 0.15 - i * 0.004, -0.285, -0.42, 0, (i - 1.5) * -0.055);
+    add(box(0.034, 0.045, 0.04, 0.012), gold, fx, 0.15 + len * 0.36, -0.33 - len * 0.12, -0.42, 0, (i - 1.5) * -0.055);
   }
-  add(box(0.06, 0.15, 0.08, 0.02), gunmetal, 0.1, -0.05, -0.27, 0.2, 0, -0.3);
+  // Thumb
+  add(box(0.052, 0.13, 0.055, 0.018), gunmetal, -0.135, 0.06, -0.27, -0.1, 0, 0.62);
+  add(box(0.038, 0.045, 0.045, 0.014), gold, -0.172, 0.108, -0.285, -0.1, 0, 0.62);
 
-  // Arc cannon body
-  add(box(0.2, 0.17, 0.5, 0.05), gunmetal, 0, 0.09, -0.5);
-  add(box(0.16, 0.055, 0.34, 0.025), steel, 0, 0.19, -0.5);
-  add(box(0.12, 0.04, 0.12, 0.02), gold, 0, 0.225, -0.36);
-  add(new THREE.SphereGeometry(0.022, 10, 8), glow, 0, 0.25, -0.36);
+  // Glowing spell seal set into the palm
+  const seal = add(new THREE.TorusGeometry(0.045, 0.012, 8, 22), glow, 0, 0.03, -0.338, -0.18, 0, 0);
+  seal.material = glowDim;
 
-  // Side energy rails
-  for (const side of [-1, 1]) {
-    add(box(0.028, 0.035, 0.38, 0.012), glowDim, side * 0.105, 0.09, -0.52);
-    add(box(0.04, 0.1, 0.16, 0.02), gold, side * 0.11, 0.09, -0.3);
-  }
-
-  // Barrel
-  const barrel = add(new THREE.CylinderGeometry(0.062, 0.078, 0.36, 14), steel, 0, 0.09, -0.86, Math.PI / 2);
-  barrel.castShadow = false;
-  add(new THREE.TorusGeometry(0.07, 0.022, 8, 20), gold, 0, 0.09, -1.02);
-  add(new THREE.TorusGeometry(0.078, 0.018, 8, 20), gold, 0, 0.09, -0.72);
-  add(new THREE.CylinderGeometry(0.04, 0.04, 0.05, 12), glow, 0, 0.09, -1.035, Math.PI / 2);
-
-  // Three focusing prongs around the muzzle
-  for (let i = 0; i < 3; i++) {
-    const a = (i / 3) * Math.PI * 2 + Math.PI / 2;
-    const px = Math.cos(a) * 0.095;
-    const py = 0.09 + Math.sin(a) * 0.095;
-    add(box(0.035, 0.035, 0.24, 0.012), i === 0 ? gold : gunmetal, px, py, -0.96);
-    add(box(0.028, 0.028, 0.07, 0.01), glow, px * 0.86, 0.09 + (py - 0.09) * 0.86, -1.075);
-  }
-
-  // Muzzle glow sprite
+  // Palm node for spell effects
   const muzzle = new THREE.Group();
-  muzzle.position.set(0, 0.09, -1.07);
+  muzzle.position.set(0, 0.03, -0.36);
   group.add(muzzle);
+
   const flashMat = new THREE.SpriteMaterial({
     map: textures.glow,
     color: 0x8dffc8,
@@ -98,7 +92,7 @@ export function createWeapon(camera, textures) {
   idleGlow.scale.setScalar(0.42);
   muzzle.add(idleGlow);
 
-  // Godhood aura: golden-green light that wraps the gauntlet.
+  // Godhood aura: golden light that wraps the hand.
   const godMat = new THREE.SpriteMaterial({
     map: textures.glow,
     color: 0xffe3a0,
@@ -113,10 +107,11 @@ export function createWeapon(camera, textures) {
   godGlow.position.set(0, 0.08, -0.48);
   group.add(godGlow);
   let godMode = false;
+  let powerLevel = 0;
 
-  const muzzleLight = new THREE.PointLight(0x6dffb0, 0, 4.5, 2);
-  muzzleLight.position.set(0, 0.1, -0.95);
-  group.add(muzzleLight);
+  const palmLight = new THREE.PointLight(0x6dffb0, 0, 4.5, 2);
+  palmLight.position.set(0, 0.05, -0.36);
+  group.add(palmLight);
 
   const basePos = new THREE.Vector3(0.37, -0.34, -0.62);
   const baseRot = new THREE.Euler(0.04, 0.13, -0.05);
@@ -130,11 +125,11 @@ export function createWeapon(camera, textures) {
 
   function fire() {
     kick = 1;
-    flashTimer = 0.065;
+    flashTimer = 0.075;
     flashMat.opacity = 1;
-    flash.scale.setScalar(0.75 + Math.random() * 0.35);
+    flash.scale.setScalar((0.75 + powerLevel * 0.12) + Math.random() * 0.35);
     flash.material.rotation = Math.random() * Math.PI * 2;
-    muzzleLight.intensity = 9;
+    palmLight.intensity = 9 + powerLevel * 2;
   }
 
   function update(dt, time, state = {}) {
@@ -156,23 +151,23 @@ export function createWeapon(camera, textures) {
     group.position.set(
       basePos.x + swayX + bobX,
       basePos.y + swayY + bobY + idle - k * 0.012,
-      basePos.z + k * 0.085
+      basePos.z + k * 0.07
     );
     group.rotation.set(
-      baseRot.x + k * 0.13 + swayY * 0.7,
+      baseRot.x + k * 0.1 + swayY * 0.7,
       baseRot.y + swayX * 1.4,
       baseRot.z + swayX * 0.8 + bobX * 0.6
     );
 
     if (flashTimer > 0) {
       flashTimer -= dt;
-      const p = Math.max(0, flashTimer / 0.065);
+      const p = Math.max(0, flashTimer / 0.075);
       flashMat.opacity = p;
-      flash.scale.setScalar(0.55 + p * 0.55 + Math.random() * 0.18);
-      muzzleLight.intensity = 9 * p;
+      flash.scale.setScalar(0.55 + p * 0.55 + powerLevel * 0.12 + Math.random() * 0.18);
+      palmLight.intensity = (9 + powerLevel * 2) * p;
       if (flashTimer <= 0) {
         flashMat.opacity = 0;
-        muzzleLight.intensity = 0;
+        palmLight.intensity = 0;
       }
     }
     idleGlow.material.opacity = 0.42 + 0.14 * Math.sin(time * 4.2);
@@ -182,12 +177,22 @@ export function createWeapon(camera, textures) {
     }
   }
 
+  // Change the spell glow as Doom's power grows (0 = first spell, 2 = strongest, 3 = god).
+  function setPower(level) {
+    powerLevel = Math.max(0, Math.min(3, level | 0));
+    const col = TIER_COLORS[powerLevel];
+    idleGlowMat.color.set(col);
+    flashMat.color.set(powerLevel === 3 ? 0xfff0c0 : col);
+    palmLight.color.set(powerLevel === 3 ? 0xffdf9a : col);
+    glowDim.color.set(col);
+    glow.color.set(col);
+    idleGlow.scale.setScalar(0.42 + powerLevel * 0.09);
+  }
+
   function setGodMode(on) {
     godMode = on;
     group.scale.setScalar(on ? 1.1 : 1);
-    idleGlow.material.color.set(on ? 0xffe6a8 : 0x5cffb0);
-    flashMat.color.set(on ? 0xfff0c0 : 0x8dffc8);
-    muzzleLight.color.set(on ? 0xffdf9a : 0x6dffb0);
+    setPower(on ? 3 : powerLevel);
     godMat.opacity = on ? 0.45 : 0;
     gunmetal.emissive.set(on ? 0x4a3208 : 0x000000);
     steel.emissive.set(on ? 0x5c3d0a : 0x000000);
@@ -208,5 +213,6 @@ export function createWeapon(camera, textures) {
     return target;
   }
 
-  return { group, muzzle, update, fire, addLook, getMuzzleWorld, setGodMode };
+  setPower(0);
+  return { group, muzzle, update, fire, addLook, getMuzzleWorld, setGodMode, setPower };
 }
